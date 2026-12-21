@@ -64,7 +64,7 @@ jobs:
           gradle-version: '8.7'
           validate-wrappers: false
 
-      - name: Build Debug APK (TX6 Android 9 / API 28+)
+      - name: Build Debug APK (Android 9+ / API 28+ — Telefon, Tablet & TV)
         working-directory: android-tv
         env:
           APP_URL: ${{ github.event.inputs.app_url }}
@@ -99,14 +99,16 @@ jobs:
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: IMRAN TV ASTRO v1.0.${{ github.run_number }} (TX6 Android 9)
+          tag_name: v1.1.${{ github.run_number }}
+          name: IMRAN TV ASTRO v1.1.${{ github.run_number }} (Android 9+ Telefon, Tablet & TV)
           draft: false
           prerelease: false
           make_latest: true
           fail_on_unmatched_files: true
           body: |
-            Muat turun **`IMRAN-TV-ASTRO-APK.zip`** di bawah, ekstrak dalam **File Manager** pada Android TV Box TX6 (Android 9 / API 28+), kemudian tekan **`IMRAN-TV-ASTRO.apk`** untuk memasang aplikasi.
+            Sesuai untuk **semua peranti Android 9 (API 28) dan ke atas** — telefon Android, tablet, foldable, serta Android TV Box TX6.
+
+            Muat turun **`IMRAN-TV-ASTRO-APK.zip`** di bawah, ekstrak dalam **File Manager**, kemudian tekan **`IMRAN-TV-ASTRO.apk`** untuk memasang aplikasi.
 
             Atau muat turun terus fail **`IMRAN-TV-ASTRO.apk`** tanpa perlu ekstrak.
           files: |

@@ -79,7 +79,7 @@ export function DownloadsAndAbout({ totalChannels, onlineCount }: DownloadsAndAb
           </h1>
           <p className="text-sm sm:text-base text-[#cbc4de] mt-2 leading-relaxed">
             Your Entertainment, Anytime, Anywhere. Pasang terus sebagai aplikasi sebenar pada
-            Android TV Box TX6 (Android 9 / API 28), telefon Android, atau PC dalam mod skrin penuh.
+            semua peranti Android 9 dan ke atas (telefon, tablet &amp; Android TV Box TX6), atau PC dalam mod skrin penuh.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums text-violet-200">
             <span>{totalChannels} saluran</span>
@@ -185,10 +185,10 @@ export function DownloadsAndAbout({ totalChannels, onlineCount }: DownloadsAndAb
               </div>
               <div>
                 <h3 className="font-display text-base font-semibold text-white">
-                  2. Jana Fail .APK Sebenar (Untuk TX6)
+                  2. Jana Fail .APK Sebenar (Android 9+)
                 </h3>
                 <p className="text-xs text-[#c1bad4] mt-1 leading-relaxed">
-                  Gunakan <strong>PWABuilder</strong> rasmi (percuma, tanpa coding): Salin pautan app di atas → tampal dalam PWABuilder → tekan <strong>Package for stores → Android</strong> untuk muat turun fail <strong>.apk</strong> sebenar sedia dipasang pada Android 9 TX6.
+                  Gunakan <strong>PWABuilder</strong> rasmi (percuma, tanpa coding): Salin pautan app di atas → tampal dalam PWABuilder → tekan <strong>Package for stores → Android</strong> untuk muat turun fail <strong>.apk</strong> sebenar untuk semua peranti Android 9+ (telefon, tablet &amp; TV Box TX6).
                 </p>
               </div>
             </div>
@@ -305,12 +305,12 @@ export function DownloadsAndAbout({ totalChannels, onlineCount }: DownloadsAndAb
         <div className="rounded-xl bg-[#100e17] border border-violet-500/15 p-5 space-y-2">
           <div className="flex items-center gap-2 text-violet-300 font-display font-semibold text-sm">
             <MonitorPlay className="w-4 h-4" />
-            <span>Cara Pasang Terus di TV Box TX6 (Android 9)</span>
+            <span>Cara Pasang pada Semua Peranti Android 9+</span>
           </div>
           <ol className="text-xs text-[#c1bad4] space-y-1.5 list-decimal list-inside leading-relaxed">
-            <li>Tekan <strong>Salin Pautan</strong> di atas dan buka pautan itu di Chrome / pelayar pada TX6.</li>
+            <li>Tekan <strong>Salin Pautan</strong> di atas dan buka di Chrome pada telefon, tablet atau TV Box TX6.</li>
             <li>Tekan menu (⋮) → <strong>Install app</strong> atau <strong>Add to Home screen</strong>.</li>
-            <li>Ikon <strong>IMRAN TV ASTRO</strong> akan muncul seperti aplikasi biasa — terus buka mod Landscape!</li>
+            <li>Ikon <strong>IMRAN TV ASTRO</strong> akan muncul — auto-putar di telefon &amp; mod Landscape penuh di TV!</li>
           </ol>
         </div>
 
@@ -322,7 +322,7 @@ export function DownloadsAndAbout({ totalChannels, onlineCount }: DownloadsAndAb
           <ol className="text-xs text-[#c1bad4] space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>Tekan <strong>Salin URL</strong> di atas, kemudian klik <strong>Buka PWABuilder</strong>.</li>
             <li>Tampal URL → tekan <strong>Start</strong> → pilih <strong>Package for stores → Android → Generate</strong>.</li>
-            <li>Muat turun fail <strong>.zip</strong> yang mengandungi <strong>.apk sebenar</strong> &amp; pasang melalui pendrive USB pada TX6.</li>
+            <li>Muat turun fail <strong>.zip</strong> yang mengandungi <strong>.apk sebenar</strong> &amp; pasang melalui File Manager pada telefon, tablet atau TX6.</li>
           </ol>
         </div>
       </div>
