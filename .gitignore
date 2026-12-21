@@ -1,8 +1,33 @@
+# Dependencies & web builds
 node_modules/
 build/
 dist/
 coverage/
-.DS_Store
-*.log
+
+# Environment & secrets
 .env*
 !.env.example
+
+# OS & editor files
+.DS_Store
+*.log
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# Android / Gradle build outputs & local config
+android-tv/.gradle/
+android-tv/build/
+android-tv/app/build/
+android-tv/local.properties
+android-tv/captures/
+android-tv/.cxx/
+
+# Generated release binaries
+release/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.zip

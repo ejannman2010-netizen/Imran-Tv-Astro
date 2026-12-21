@@ -9,6 +9,9 @@ on:
         default: ''
   push:
     branches: [ main, master ]
+    paths:
+      - 'android-tv/**'
+      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: write
@@ -30,8 +33,10 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK API 34
-        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Accept SDK licenses & install API 34
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4

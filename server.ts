@@ -1,4 +1,4 @@
-import { ZipArchive, type Archiver } from 'archiver';
+import { ZipArchive } from 'archiver';
 import dotenv from 'dotenv';
 import express, { type Request, type Response } from 'express';
 import fs from 'fs';
@@ -486,316 +486,8 @@ app.get('/api/downloads/m3u', (_req: Request, res: Response) => {
   res.send(lines.join('\n') + '\n');
 });
 
-// Helper: Android Studio / TX6 Android 9 (API 28) Kotlin + Media3/ExoPlayer Project Files
-function appendAndroidTVProject(archive: Archiver, appUrl: string) {
-  const root = 'IMRAN-TV-ASTRO-AndroidTV-TX6';
-
-  archive.append(
-    `rootProject.name = "ImranTvAstro"
-include(":app")
-`,
-    { name: `${root}/settings.gradle.kts` }
-  );
-
-  archive.append(
-    `plugins {
-    id("com.android.application") version "8.5.2" apply false
-    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
-}
-`,
-    { name: `${root}/build.gradle.kts` }
-  );
-
-  archive.append(
-    `plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
-
-android {
-    namespace = "com.imrantv.astro"
-    compileSdk = 34
-
-    defaultConfig {
-        applicationId = "com.imrantv.astro"
-        minSdk = 28 // Android 9 (TX6 Android TV Box compatible)
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
-        buildConfigField("String", "APP_URL", "\\"${appUrl}\\"")
-    }
-
-    buildFeatures {
-        buildConfig = true
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-        debug {
-            isMinifyEnabled = false
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-}
-
-dependencies {
-    implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.media3:media3-exoplayer:1.4.1")
-    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
-    implementation("androidx.media3:media3-ui:1.4.1")
-    implementation("androidx.leanback:leanback:1.0.0")
-}
-`,
-    { name: `${root}/app/build.gradle.kts` }
-  );
-
-  archive.append(
-    `<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-
-    <uses-feature android:name="android.software.leanback" android:required="false" />
-    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-
-    <application
-        android:allowBackup="true"
-        android:label="IMRAN TV ASTRO"
-        android:supportsRtl="true"
-        android:hardwareAccelerated="true"
-        android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.ImranTvAstro">
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:screenOrientation="sensorLandscape"
-            android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
-</manifest>
-`,
-    { name: `${root}/app/src/main/AndroidManifest.xml` }
-  );
-
-  archive.append(
-    `<resources>
-    <style name="Theme.ImranTvAstro" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">#07070A</item>
-        <item name="android:windowFullscreen">true</item>
-        <item name="android:keepScreenOn">true</item>
-    </style>
-</resources>
-`,
-    { name: `${root}/app/src/main/res/values/styles.xml` }
-  );
-
-  archive.append(
-    `package com.imrantv.astro
-
-import android.annotation.SuppressLint
-import android.os.Bundle
-import android.view.KeyEvent
-import android.view.View
-import android.view.WindowManager
-import android.webkit.WebChromeClient
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.appcompat.app.AppCompatActivity
-
-/**
- * IMRAN TV ASTRO - Android TV Box TX6 (Android 9 / API 28+)
- * Fullscreen Landscape WebView + Hardware-Accelerated HLS + D-Pad Remote Mapping
- */
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var webView: WebView
-
-    @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        hideSystemUI()
-
-        webView = WebView(this).apply {
-            setBackgroundColor(0xFF07070A.toInt())
-            isFocusable = true
-            isFocusableInTouchMode = true
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                mediaPlaybackRequiresUserGesture = false
-                mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                cacheMode = WebSettings.LOAD_DEFAULT
-                useWideViewPort = true
-                loadWithOverviewMode = true
-                userAgentString = "$userAgentString ImranTvAstroTV/1.0 TX6"
-            }
-            webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
-        }
-
-        setContentView(webView)
-        webView.loadUrl(BuildConfig.APP_URL)
-        webView.requestFocus()
-    }
-
-    private fun hideSystemUI() {
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            )
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            when (event.keyCode) {
-                KeyEvent.KEYCODE_BACK -> {
-                    webView.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));", null)
-                    return true
-                }
-                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
-                    webView.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'MediaPlayPause'}));", null)
-                    return true
-                }
-                KeyEvent.KEYCODE_HOME -> {
-                    webView.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Home'}));", null)
-                    return super.dispatchKeyEvent(event)
-                }
-            }
-        }
-        return super.dispatchKeyEvent(event)
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemUI()
-    }
-}
-`,
-    { name: `${root}/app/src/main/java/com/imrantv/astro/MainActivity.kt` }
-  );
-
-  archive.append(
-    `name: Build IMRAN TV ASTRO APK & ZIP
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
-
-jobs:
-  build-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: 8.7
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
-      - name: Package APK into ZIP
-        run: |
-          mkdir -p release
-          cp app/build/outputs/apk/debug/app-debug.apk release/IMRAN-TV-ASTRO.apk
-          cd release && zip -r ../IMRAN-TV-ASTRO-APK.zip IMRAN-TV-ASTRO.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: IMRAN-TV-ASTRO-APK-and-ZIP
-          path: |
-            release/IMRAN-TV-ASTRO.apk
-            IMRAN-TV-ASTRO-APK.zip
-`,
-    { name: `${root}/.github/workflows/build-apk.yml` }
-  );
-
-  archive.append(
-    `#!/usr/bin/env bash
-set -euo pipefail
-echo "Membina APK IMRAN TV ASTRO untuk Android 9 (TX6)..."
-gradle assembleDebug --no-daemon
-mkdir -p release
-cp app/build/outputs/apk/debug/app-debug.apk release/IMRAN-TV-ASTRO.apk
-(cd release && zip -r ../IMRAN-TV-ASTRO-APK.zip IMRAN-TV-ASTRO.apk)
-echo "Siap! Fail:"
-echo "  - release/IMRAN-TV-ASTRO.apk"
-echo "  - IMRAN-TV-ASTRO-APK.zip"
-`,
-    { name: `${root}/build-apk-zip.sh` }
-  );
-
-  archive.append(
-    `# IMRAN TV ASTRO — Panduan Pembinaan & Pemasangan APK (TX6 Android 9)
-
-**Nama Rasmi:** IMRAN TV ASTRO
-**Slogan:** Your Entertainment, Anytime, Anywhere.
-**Minimum Android:** API 28 (Android 9 Pie — TX6 4GB RAM 1920x1080 Landscape)
-
-## Cara 1: Bina APK Automatik (Tanpa Install Android Studio — GitHub Actions)
-1. Ekstrak fail ZIP ini dan muat naik ke repositori GitHub anda.
-2. Pergi ke tab **Actions** > pilih **Build IMRAN TV ASTRO APK & ZIP** > klik **Run workflow**.
-3. Muat turun hasil \`IMRAN-TV-ASTRO-APK-and-ZIP\` yang mengandungi:
-   - \`IMRAN-TV-ASTRO.apk\`
-   - \`IMRAN-TV-ASTRO-APK.zip\`
-
-## Cara 2: Bina APK melalui Android Studio
-1. Buka **Android Studio** > **Open** > pilih folder \`IMRAN-TV-ASTRO-AndroidTV-TX6\`.
-2. Tunggu Gradle Sync selesai (API 28–34).
-3. Klik **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-4. Fail APK berada di \`app/build/outputs/apk/debug/app-debug.apk\`.
-
-## Cara Pasang pada Android TV Box TX6
-1. Salin \`IMRAN-TV-ASTRO.apk\` ke pendrive USB (FAT32).
-2. Pada TX6, buka **File Manager** > pilih USB > klik \`IMRAN-TV-ASTRO.apk\`.
-3. Benarkan **Install unknown apps** jika diminta.
-4. Tekan **Install** > **Open**. Aplikasi terus dibuka dalam mod **Landscape Fullscreen** dan menyokong penuh **D-Pad Remote** (Up/Down/Left/Right/OK/Back/Play-Pause).
-
-## Cara Tambah Saluran LIVE Baharu
-1. Buka menu **Semua Saluran** atau **Tetapan** > klik **Tambah Saluran**.
-2. Masukkan Nama, Nombor, Kategori, Pautan HLS (\`.m3u8\`) rasmi yang sah, dan Referer (jika perlu).
-3. Atau tampal URL senarai main **M3U** untuk import banyak saluran serentak.
-
-## Nota Sumber Siaran
-Aplikasi ini hanya menyambung sumber siaran rasmi percuma (Free-to-Air) yang sah seperti RTMKlik / myFreeview serta saluran berita & dokumentari antarabangsa percuma. Saluran Malaysia seperti TV3, DidikTV, 8TV dan TV9 memerlukan sambungan IP Malaysia atau diakses melalui portal rasmi Tonton.
-`,
-    { name: `${root}/PANDUAN_PEMASANGAN.md` }
-  );
-}
-
-// 6. Real Download: Android Studio Project + APK Builder Kit ZIP
-app.get('/api/downloads/android-zip', (req: Request, res: Response) => {
-  const host = req.get('host') || `localhost:${PORT}`;
-  const proto = req.get('x-forwarded-proto') || req.protocol || 'http';
-  const appUrl = process.env.APP_URL || `${proto}://${host}`;
-
+// 6. Real Download: Android Studio Project + GitHub APK Workflow ZIP (single source of truth from disk)
+app.get('/api/downloads/android-zip', (_req: Request, res: Response) => {
   res.setHeader('Content-Type', 'application/zip');
   res.setHeader('Content-Disposition', 'attachment; filename="IMRAN-TV-ASTRO-AndroidTV-TX6.zip"');
 
@@ -804,7 +496,21 @@ app.get('/api/downloads/android-zip', (req: Request, res: Response) => {
     if (!res.headersSent) res.status(500).json({ error: err.message });
   });
   archive.pipe(res);
-  appendAndroidTVProject(archive, appUrl);
+
+  const root = 'IMRAN-TV-ASTRO-AndroidTV-TX6';
+  const androidDir = path.resolve(__dirname, 'android-tv');
+  const workflowFile = path.resolve(__dirname, '.github/workflows/build-apk.yml');
+  const guideFile = path.resolve(__dirname, 'GITHUB_APK_GUIDE.md');
+
+  if (fs.existsSync(androidDir)) {
+    archive.directory(androidDir, `${root}/android-tv`);
+  }
+  if (fs.existsSync(workflowFile)) {
+    archive.file(workflowFile, { name: `${root}/.github/workflows/build-apk.yml` });
+  }
+  if (fs.existsSync(guideFile)) {
+    archive.file(guideFile, { name: `${root}/GITHUB_APK_GUIDE.md` });
+  }
   archive.finalize();
 });
 
@@ -852,17 +558,31 @@ app.get('/api/downloads/source-zip', (_req: Request, res: Response) => {
   });
   archive.pipe(res);
 
-  const files = ['index.html', 'package.json', 'tsconfig.json', 'vite.config.ts', 'server.ts', 'metadata.json'];
+  const files = [
+    'index.html',
+    'package.json',
+    'tsconfig.json',
+    'vite.config.ts',
+    'server.ts',
+    'metadata.json',
+    '.gitignore',
+    '.editorconfig',
+    '.env.example',
+    'README.md',
+    'GITHUB_APK_GUIDE.md',
+  ];
   for (const f of files) {
     const full = path.resolve(__dirname, f);
     if (fs.existsSync(full)) {
       archive.file(full, { name: `IMRAN-TV-ASTRO-Source/${f}` });
     }
   }
-  const srcDir = path.resolve(__dirname, 'src');
-  if (fs.existsSync(srcDir)) archive.directory(srcDir, 'IMRAN-TV-ASTRO-Source/src');
-  const pubDir = path.resolve(__dirname, 'public');
-  if (fs.existsSync(pubDir)) archive.directory(pubDir, 'IMRAN-TV-ASTRO-Source/public');
+  for (const dirName of ['src', 'public', 'android-tv', '.github']) {
+    const dirPath = path.resolve(__dirname, dirName);
+    if (fs.existsSync(dirPath)) {
+      archive.directory(dirPath, `IMRAN-TV-ASTRO-Source/${dirName}`);
+    }
+  }
 
   archive.finalize();
 });
