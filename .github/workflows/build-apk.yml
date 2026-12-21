@@ -99,14 +99,14 @@ jobs:
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.${{ github.run_number }}
-          name: IMRAN TV ASTRO v1.1.${{ github.run_number }} (Android 9+ Telefon, Tablet & TV)
+          tag_name: v1.2.${{ github.run_number }}
+          name: IMRAN TV ASTRO v1.2.${{ github.run_number }} (Native ExoPlayer — Android 9+ TV & Telefon)
           draft: false
           prerelease: false
           make_latest: true
           fail_on_unmatched_files: true
           body: |
-            Sesuai untuk **semua peranti Android 9 (API 28) dan ke atas** — telefon Android, tablet, foldable, serta Android TV Box TX6.
+            **Pembaikan skrin hitam di Android TV!** Aplikasi kini menggunakan pemain **Media3 ExoPlayer** asli terbina dalam (bukan WebView kosong), jadi terus dibuka dengan senarai 26 saluran untuk **semua peranti Android 9+ (TV Box TX6, telefon, tablet & foldable)**.
 
             Muat turun **`IMRAN-TV-ASTRO-APK.zip`** di bawah, ekstrak dalam **File Manager**, kemudian tekan **`IMRAN-TV-ASTRO.apk`** untuk memasang aplikasi.
 

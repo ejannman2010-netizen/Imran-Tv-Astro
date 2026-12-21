@@ -18,8 +18,8 @@ android {
         applicationId = "com.imrantv.astro"
         minSdk = 28 // Android 9 Pie & above — Phones, Tablets, Foldables & Android TV Box TX6
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         buildConfigField("String", "APP_URL", "\"$configuredAppUrl\"")
     }
 
