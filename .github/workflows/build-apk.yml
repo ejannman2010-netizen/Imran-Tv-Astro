@@ -1,0 +1,77 @@
+name: Build IMRAN TV ASTRO APK & APK ZIP
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'URL awam IMRAN TV ASTRO (kosongkan untuk guna URL lalai)'
+        required: false
+        default: ''
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK API 34
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android TV APK (TX6 Android 9 / API 28+)
+        working-directory: android-tv
+        env:
+          APP_URL: ${{ github.event.inputs.app_url }}
+        run: |
+          if [ -z "$APP_URL" ]; then unset APP_URL; fi
+          gradle assembleDebug --no-daemon
+
+      - name: Package IMRAN-TV-ASTRO.apk into IMRAN-TV-ASTRO-APK.zip
+        run: |
+          mkdir -p release
+          cp android-tv/app/build/outputs/apk/debug/app-debug.apk release/IMRAN-TV-ASTRO.apk
+          cd release
+          zip -j ../IMRAN-TV-ASTRO-APK.zip IMRAN-TV-ASTRO.apk
+          ls -lh IMRAN-TV-ASTRO.apk ../IMRAN-TV-ASTRO-APK.zip
+
+      - name: Upload Artifact (APK & APK ZIP)
+        uses: actions/upload-artifact@v4
+        with:
+          name: IMRAN-TV-ASTRO-APK-ZIP
+          path: |
+            release/IMRAN-TV-ASTRO.apk
+            IMRAN-TV-ASTRO-APK.zip
+
+      - name: Publish Direct Download on GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: IMRAN TV ASTRO v1.0.${{ github.run_number }} (TX6 Android 9)
+          make_latest: true
+          body: |
+            Muat turun fail **`IMRAN-TV-ASTRO-APK.zip`** di bawah, ekstrak dalam **File Manager** pada Android TV Box TX6 (Android 9 / API 28+), kemudian tekan **`IMRAN-TV-ASTRO.apk`** untuk memasang aplikasi.
+
+            Atau muat turun terus fail **`IMRAN-TV-ASTRO.apk`** tanpa perlu ekstrak.
+          files: |
+            IMRAN-TV-ASTRO-APK.zip
+            release/IMRAN-TV-ASTRO.apk
