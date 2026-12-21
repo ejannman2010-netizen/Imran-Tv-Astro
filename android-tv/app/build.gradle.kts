@@ -4,8 +4,11 @@ plugins {
 }
 
 val defaultAppUrl = "https://ais-pre-qnkfwrkfpy7kagrmw2kvgz-1019937991973.asia-southeast1.run.app"
-val configuredAppUrl = (System.getenv("APP_URL") ?: project.findProperty("APP_URL")?.toString() ?: defaultAppUrl)
-    .replace("\"", "")
+val configuredAppUrl = (
+    System.getenv("APP_URL")?.takeIf { it.isNotBlank() }
+        ?: project.findProperty("APP_URL")?.toString()?.takeIf { it.isNotBlank() }
+        ?: defaultAppUrl
+    ).trim().replace("\"", "").ifBlank { defaultAppUrl }
 
 android {
     namespace = "com.imrantv.astro"

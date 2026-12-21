@@ -9,16 +9,18 @@ on:
         default: ''
   push:
     branches: [ main, master ]
-    paths:
-      - 'android-tv/**'
-      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -30,53 +32,83 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept SDK licenses & install API 34
+      - name: Configure Android SDK (API 34 + Build Tools 34.0.0)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "Android SDK directory not found at $SDK_DIR"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "sdk.dir=$SDK_DIR" > android-tv/local.properties
+
+          SDKMANAGER=""
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          else
+            echo "sdkmanager not found; using preinstalled runner SDK components:"
+            ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools" || true
+          fi
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          validate-wrappers: false
 
-      - name: Build Android TV APK (TX6 Android 9 / API 28+)
+      - name: Build Debug APK (TX6 Android 9 / API 28+)
         working-directory: android-tv
         env:
           APP_URL: ${{ github.event.inputs.app_url }}
         run: |
           if [ -z "$APP_URL" ]; then unset APP_URL; fi
-          gradle assembleDebug --no-daemon
+          gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Package IMRAN-TV-ASTRO.apk into IMRAN-TV-ASTRO-APK.zip
+      - name: Package & Verify IMRAN-TV-ASTRO.apk and IMRAN-TV-ASTRO-APK.zip
         run: |
+          APK_SRC="android-tv/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK_SRC" ]; then
+            echo "ERROR: Debug APK not found at $APK_SRC"
+            exit 1
+          fi
           mkdir -p release
-          cp android-tv/app/build/outputs/apk/debug/app-debug.apk release/IMRAN-TV-ASTRO.apk
+          cp "$APK_SRC" release/IMRAN-TV-ASTRO.apk
           cd release
           zip -j ../IMRAN-TV-ASTRO-APK.zip IMRAN-TV-ASTRO.apk
-          ls -lh IMRAN-TV-ASTRO.apk ../IMRAN-TV-ASTRO-APK.zip
+          cd ..
+          unzip -t IMRAN-TV-ASTRO-APK.zip
+          ls -lh release/IMRAN-TV-ASTRO.apk IMRAN-TV-ASTRO-APK.zip
 
-      - name: Upload Artifact (APK & APK ZIP)
+      - name: Upload GitHub Actions Artifacts (APK & APK ZIP)
         uses: actions/upload-artifact@v4
         with:
           name: IMRAN-TV-ASTRO-APK-ZIP
+          if-no-files-found: error
           path: |
             release/IMRAN-TV-ASTRO.apk
             IMRAN-TV-ASTRO-APK.zip
 
-      - name: Publish Direct Download on GitHub Releases
+      - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: IMRAN TV ASTRO v1.0.${{ github.run_number }} (TX6 Android 9)
+          draft: false
+          prerelease: false
           make_latest: true
+          fail_on_unmatched_files: true
           body: |
-            Muat turun fail **`IMRAN-TV-ASTRO-APK.zip`** di bawah, ekstrak dalam **File Manager** pada Android TV Box TX6 (Android 9 / API 28+), kemudian tekan **`IMRAN-TV-ASTRO.apk`** untuk memasang aplikasi.
+            Muat turun **`IMRAN-TV-ASTRO-APK.zip`** di bawah, ekstrak dalam **File Manager** pada Android TV Box TX6 (Android 9 / API 28+), kemudian tekan **`IMRAN-TV-ASTRO.apk`** untuk memasang aplikasi.
 
             Atau muat turun terus fail **`IMRAN-TV-ASTRO.apk`** tanpa perlu ekstrak.
           files: |
-            IMRAN-TV-ASTRO-APK.zip
             release/IMRAN-TV-ASTRO.apk
+            IMRAN-TV-ASTRO-APK.zip
