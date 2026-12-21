@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#07070A"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="url(#bg)" stroke="#7C3AED" stroke-opacity="0.35" stroke-width="6"/>
+  <path d="M188 148L372 256L188 364V148Z" stroke="url(#prism)" stroke-width="34" stroke-linejoin="round" fill="url(#prism)" fill-opacity="0.18"/>
+  <path d="M298 118C346 132 384 170 398 218" stroke="#C4B5FD" stroke-width="18" stroke-linecap="round"/>
+  <path d="M312 76C378 96 426 144 444 210" stroke="#A78BFA" stroke-width="14" stroke-linecap="round" stroke-opacity="0.72"/>
+  <defs>
+    <radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 220) rotate(90) scale(310)">
+      <stop stop-color="#24133D"/>
+      <stop offset="1" stop-color="#09080E"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="188" y1="148" x2="372" y2="364" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C084FC"/>
+      <stop offset="0.55" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#5B21B6"/>
+    </linearGradient>
+  </defs>
+</svg>

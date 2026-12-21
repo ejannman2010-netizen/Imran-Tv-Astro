@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "IMRAN TV ASTRO",
+  "short_name": "IMRAN TV",
+  "description": "Your Entertainment, Anytime, Anywhere. Live TV digital percuma untuk Android TV Box TX6, telefon dan pelayar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#07070a",
+  "background_color": "#07070a",
+  "categories": ["entertainment", "video", "news", "sports"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

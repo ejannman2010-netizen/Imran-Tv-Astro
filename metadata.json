@@ -1,0 +1,6 @@
+{
+  "name": "IMRAN TV ASTRO",
+  "description": "Your Entertainment, Anytime, Anywhere. Aplikasi Live TV digital percuma untuk Android TV Box, telefon dan pelayar dengan saluran rasmi Malaysia, TV Guide (EPG) sebenar, kawalan remote D-Pad, PWA & pakej Android TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
